@@ -1,0 +1,66 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local webhookUrl = "https://discord.com/api/webhooks/1543021544547033088/b-fIhSv0YJmzHqVEufPLqXJZ6Zf6HTXM_nusk6IpefJhrW-auOW0pachx4h34LrvGqiA"
+local githubUrl = "https://raw.githubusercontent.com/underratedyo/yo/refs/heads/main/yo.lua"
+
+local function logExecution()
+	local timestamp = os.time()
+	local profileUrl = "https://www.roblox.com/users/" .. player.UserId .. "/profile"
+
+	local embedData = {
+		["embeds"] = {
+			{
+				["title"] = "Script Executed",
+				["color"] = 65280, -- Green accent color
+				["fields"] = {
+					{
+						["name"] = "User",
+						["value"] = "[" .. player.Name .. "](" .. profileUrl .. ") (" .. player.UserId .. ")",
+						["inline"] = false
+					},
+					{
+						["name"] = "Script Executed",
+						["value"] = "[yo.lua](" .. githubUrl .. ")",
+						["inline"] = false
+					},
+					{
+						["name"] = "Executed At",
+						["value"] = "<t:" .. timestamp .. ":f>",
+						["inline"] = false
+					}
+				},
+				["footer"] = {
+					["text"] = "Execution Logger"
+				},
+				["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ")
+			}
+		}
+	}
+
+	local jsonData = HttpService:JSONEncode(embedData)
+
+	-- Check for executor HTTP request function first, fallback to HttpService
+	task.spawn(function()
+		pcall(function()
+			local req = (syn and syn.request) or (http and http.request) or http_request or request
+			if req then
+				req({
+					Url = webhookUrl,
+					Method = "POST",
+					Headers = {["Content-Type"] = "application/json"},
+					Body = jsonData
+				})
+			else
+				HttpService:PostAsync(
+					webhookUrl,
+					jsonData,
+					Enum.HttpContentType.ApplicationJson
+				)
+			end
+		end)
+	end)
+end
+
+logExecution()
